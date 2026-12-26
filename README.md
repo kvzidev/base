@@ -67,10 +67,10 @@ base_diag_list_free(&diags);
 ## Documentation
 
 * [`docs/CONVENTIONS.md`](docs/CONVENTIONS.md) - `.base` authoring rules and formatting conventions
-* [`docs/SPEC.md`](https://www.google.com/search?q=docs/SPEC.md) - technical specification, AST contract, and `CompBase` built-ins
-* [`docs/INTEGRATION.md`](https://www.google.com/search?q=docs/INTEGRATION.md) - embedding guide (CLI subprocess, C API, custom elements, diagnostic codes)
-* [`docs/grammar.kvms`](https://www.google.com/search?q=docs/grammar.kvms) - formal grammar
-* [`docs/JSON_SCHEMA.json`](https://www.google.com/search?q=docs/JSON_SCHEMA.json) - AST JSON Schema
+* [`docs/SPEC.md`](docs/SPEC.md) - technical specification, AST contract, and `CompBase` built-ins
+* [`docs/INTEGRATION.md`](docs/INTEGRATION.md) - embedding guide (CLI subprocess, C API, custom elements, diagnostic codes)
+* [`docs/grammar.kvms`](docs/grammar.kvms) - formal grammar
+* [`docs/JSON_SCHEMA.json`](docs/JSON_SCHEMA.json) - AST JSON Schema
 
 ## Scope Boundaries
 
