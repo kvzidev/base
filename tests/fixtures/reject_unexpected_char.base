@@ -1,0 +1,3 @@
+lienzo:
+  bloque:
+    p { texto: "Bad char" } # invalid token

@@ -1,0 +1,8 @@
+lienzo:
+  bloque:
+    img {
+      fuentes: [
+        { url: "a.avif" ancho: 1200 }
+        { url: "b.webp" ancho: 800 }
+      ]
+    }

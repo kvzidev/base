@@ -1,0 +1,6 @@
+lienzo:
+  bloque:
+    botón {
+      texto: "Run"
+      en_click: "() => alert(1);"
+    }

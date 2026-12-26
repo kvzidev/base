@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://base.local/schemas/ast.schema.json",
+  "title": "BASE AST",
+  "type": "object",
+  "required": ["versión", "modo", "nodos"],
+  "additionalProperties": false,
+  "properties": {
+    "versión": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+(\\.\\d+)?$"
+    },
+    "modo": {
+      "type": "string",
+      "enum": ["directo", "expandido"]
+    },
+    "meta": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/value" }
+    },
+    "componentes": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/componentDefinition"
+      }
+    },
+    "nodos": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/node"
+      }
+    }
+  },
+  "$defs": {
+    "value": {
+      "oneOf": [
+        { "type": "string" },
+        { "type": "number" },
+        { "type": "boolean" },
+        {
+          "type": "array",
+          "items": { "$ref": "#/$defs/value" }
+        },
+        {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/value" }
+        }
+      ]
+    },
+    "componentDefinition": {
+      "type": "object",
+      "required": ["nombre", "parametros", "cuerpo"],
+      "additionalProperties": false,
+      "properties": {
+        "nombre": { "type": "string", "minLength": 1 },
+        "parametros": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/value" }
+        },
+        "cuerpo": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/node" }
+        }
+      }
+    },
+    "node": {
+      "type": "object",
+      "required": ["clase", "tipo", "props", "eventos", "hijos"],
+      "additionalProperties": false,
+      "properties": {
+        "clase": {
+          "type": "string",
+          "enum": ["elemento", "componente"]
+        },
+        "tipo": { "type": "string", "minLength": 1 },
+        "props": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/value" }
+        },
+        "eventos": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "hijos": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/node" }
+        },
+        "origen": { "type": "string" },
+        "expandido": { "type": "boolean" }
+      }
+    }
+  }
+}

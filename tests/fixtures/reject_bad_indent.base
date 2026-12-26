@@ -1,0 +1,4 @@
+lienzo:
+  bloque:
+      p { texto: "Level 6" }
+    p { texto: "Invalid dedent level 4" }

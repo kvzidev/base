@@ -1,0 +1,53 @@
+/; BASE valid reference site (meta, comp, lienzo) ;/
+/; Bloques de Anotación y Sintaxis Estructural ;/
+meta:
+  título: "BASE"
+  versión: "0.1"
+
+comp Contador(inicio: 0, etiqueta: "Sumar"):
+  bloque:
+    p { texto: "{inicio}" }
+    botón {
+      texto: "Sumar"
+      en_click: "incrementar"
+    }
+
+lienzo:
+  bloque { id: "principal" dirección: "vertical" }:
+    t1 { texto: "BASE" }
+    t2 { texto: "Subtítulo 2" }
+    t3 { texto: "Subtítulo 3" }
+    t4 { texto: "Subtítulo 4" }
+    p {
+      texto: "Cuerpo del texto con {enlace}"
+      /; enlace es una propiedad porque está dentro de "{}" ;/
+      enlace: "https://example.com"
+      carbonara: "extra"
+    }
+    p:
+      tramo { texto: "Haz click " }
+      enlace { texto: "aquí" destino: "https://example.com/guia" }
+      tramo { texto: " para saber más." }
+    botón { texto: "Explorar" en_click: "abrir_guía" activo: verum }
+    botón { texto: "Desactivado" activo: falso }
+
+  bloque { dirección: "horizontal" }:
+    lista:
+      item { texto: "Primero (desordenada por defecto)" }
+      item { texto: "Segundo" }
+    lista { ordenada: verum }:
+      item { texto: "Paso uno" }
+      item { texto: "Paso dos" }
+
+  bloque:
+    t2 { texto: "Galería" }
+    img {
+      fuentes: [
+        { url: "hero.avif" ancho: 1200 },
+        { url: "hero.webp" ancho: 800 }
+      ]
+      sino: "hero.png"
+      alt: "Portada"
+    }
+
+  Contador(inicio: 10, etiqueta: "Más")

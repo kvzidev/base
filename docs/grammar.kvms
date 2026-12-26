@@ -1,0 +1,34 @@
+documento : { trivia } meta [ componentes ] lienzo { trivia }
+
+meta : "meta" ":" INDENT { entrada_meta } DEDENT
+entrada_meta : IDENT ":" valor
+
+componentes : { componente_def }
+componente_def : "comp" IDENT "(" [ params ] ")" ":" hijos_bloque
+params : param { "," param }
+param : IDENT ":" valor
+
+lienzo : "lienzo" ":" hijos_bloque
+
+nodo : elemento
+     | llamada_comp
+
+elemento : nombre_elem [ props_bloque ] [ ":" hijos_bloque ]
+nombre_elem : "bloque" | "p" | "tramo" | "lista" | "item" | "botón"
+            | "enlace" | "img" | "t1" | "t2" | "t3" | "t4" | IDENT
+
+llamada_comp : IDENT "(" [ args ] ")" [ ":" hijos_bloque ]
+args : arg { "," arg }
+arg : IDENT ":" valor
+
+; Spaces and newlines may separate entries in props_bloque and objeto_valor.
+props_bloque : "{" [ entrada_prop { ( SPACE | NEWLINE ) entrada_prop } ] "}"
+entrada_prop : IDENT ":" valor
+valor : STRING | NUMBER | BOOL | lista_valor | objeto_valor
+; Commas are REQUIRED between list items (optional trailing comma allowed).
+lista_valor : "[" [ valor { "," valor } [ "," ] ] "]"
+objeto_valor : "{" [ entrada_prop { entrada_prop } ] "}"
+
+hijos_bloque : INDENT { nodo } DEDENT
+
+trivia : NEWLINE | INDENT | DEDENT | BLOQUE_COMENT

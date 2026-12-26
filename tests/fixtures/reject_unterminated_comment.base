@@ -1,0 +1,4 @@
+/; This block comment is never closed
+lienzo:
+  bloque:
+    p { texto: "Hi" }

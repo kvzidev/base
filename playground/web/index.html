@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>BASE Playground</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      display: flex;
+      height: 100vh;
+      font-family: monospace;
+      background: #1e1e1e;
+      color: #d4d4d4;
+    }
+    .pane {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid #333;
+    }
+    .pane:last-child { border-right: none; }
+    .header {
+      padding: 8px 12px;
+      background: #252526;
+      border-bottom: 1px solid #333;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+    }
+    textarea, pre {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      outline: none;
+      background: #1e1e1e;
+      color: #d4d4d4;
+      font-family: inherit;
+      font-size: 14px;
+      overflow: auto;
+      resize: none;
+    }
+    .error { color: #f48771; }
+  </style>
+</head>
+<body>
+  <div class="pane">
+    <div class="header">
+      <span>Input (.base)</span>
+      <span id="status">Idle</span>
+    </div>
+    <textarea id="editor" spellcheck="false" placeholder="Write BASE code here..."></textarea>
+  </div>
+
+  <div class="pane">
+    <div class="header">Output</div>
+    <div id="output"></div>
+  </div>
+
+  <script>
+    const editor = document.getElementById('editor');
+    const output = document.getElementById('output');
+    const status = document.getElementById('status');
+    let timer;
+
+    function renderNode(node, parent) {
+      const props = node.props || {};
+      const eventos = node.eventos || {};
+      let el;
+
+      if (node.tipo === 'bloque') {
+        el = document.createElement('div');
+      } else if (/^t[1-4]$/.test(node.tipo)) {
+        el = document.createElement(`h${node.tipo[1]}`);
+        el.textContent = props.texto || '';
+      } else if (node.tipo === 'p') {
+        el = document.createElement('p');
+        el.textContent = props.texto || '';
+      } else if (node.tipo === 'botón') {
+        el = document.createElement('button');
+        el.type = 'button';
+        el.textContent = props.texto || '';
+        if (props.activo === false) el.disabled = true;
+        if (eventos.en_click) el.dataset.onClick = eventos.en_click;
+      } else if (node.tipo === 'enlace') {
+        el = document.createElement('a');
+        el.href = props.destino || '#';
+        el.textContent = props.texto || props.destino || '';
+      } else if (node.tipo === 'img') {
+        const picture = document.createElement('picture');
+        for (const f of Array.isArray(props.fuentes) ? props.fuentes : []) {
+          const source = document.createElement('source');
+          if (typeof f === 'string') {
+            source.srcset = f;
+          } else if (f && f.url) {
+            source.srcset = f.url;
+            if (f.ancho) source.media = `(min-width: ${f.ancho}px)`;
+          }
+          picture.appendChild(source);
+        }
+        const img = document.createElement('img');
+        if (props.sino) img.src = props.sino;
+        img.alt = props.alt || '';
+        picture.appendChild(img);
+        parent.appendChild(picture);
+        return;
+      } else if (node.tipo === 'tramo') {
+        el = document.createElement('span');
+        el.textContent = props.texto || '';
+      } else if (node.tipo === 'lista') {
+        el = document.createElement(props.ordenada === true ? 'ol' : 'ul');
+      } else if (node.tipo === 'item') {
+        el = document.createElement('li');
+        el.textContent = props.texto || '';
+      } else {
+        el = document.createElement('div');
+        el.dataset.tipo = node.tipo;
+      }
+
+      parent.appendChild(el);
+      for (const child of node.hijos || []) {
+        renderNode(child, el);
+      }
+    }
+
+    function renderAst(ast) {
+      output.replaceChildren();
+      for (const node of ast.nodos || []) {
+        renderNode(node, output);
+      }
+    }
+
+    async function runBinary() {
+      status.textContent = 'Running';
+      try {
+        const response = await fetch('/run', {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+          body: editor.value,
+        });
+        const text = await response.text();
+        if (!response.ok) {
+          const pre = document.createElement('pre');
+          pre.className = 'error';
+          pre.textContent = text;
+          output.replaceChildren(pre);
+          status.textContent = `Error ${response.status}`;
+          return;
+        }
+        renderAst(JSON.parse(text));
+        status.textContent = 'OK';
+      } catch (err) {
+        output.textContent = `Network error: ${err.message}`;
+        status.textContent = 'Failed';
+      }
+    }
+
+    editor.addEventListener('input', () => {
+      clearTimeout(timer);
+      timer = setTimeout(runBinary, 300);
+    });
+  </script>
+</body>
+</html>
